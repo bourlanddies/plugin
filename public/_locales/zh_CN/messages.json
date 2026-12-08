@@ -114,13 +114,13 @@
         "message": "请返回主播放器编辑和提交片段，草稿已保留。"
     },
     "officialPrimaryServer": {
-        "message": "主站"
+        "message": "主节点"
     },
     "customMirrorServer": {
-        "message": "自定义镜像"
+        "message": "手动节点"
     },
     "serverSourceOfficial": {
-        "message": "官方下发 · 自动更新"
+        "message": "远程列表 · 自动更新"
     },
     "serverSourceManual": {
         "message": "用户手动配置"
@@ -718,13 +718,13 @@
         "message": "空降助手服务器地址"
     },
     "customServerAddressDescription": {
-        "message": "小电视空降助手的服务器地址。\n不建议更改，除非您有自己的服务器。"
+        "message": "固定首选节点地址；重置后按远程列表顺序选择。"
     },
     "mirrorServerAddresses": {
         "message": "备用地址"
     },
     "officialMirrorServer": {
-        "message": "官方镜像"
+        "message": "镜像节点"
     },
     "communityMirrorServer": {
         "message": "社区镜像"
@@ -742,7 +742,7 @@
         "message": "服务器连接"
     },
     "serverNodeStatusDescription": {
-        "message": "请求优先使用主站，必要时自动切换备用地址。官方地址自动更新；官方别名连接主站，官方镜像运行于独立服务器。保留手动地址和已删除节点的选择；重置后跟随最新官方清单。"
+        "message": "优先使用首选节点，必要时切换到其他节点。节点类型来自远程列表，首选顺序与节点类型相互独立。"
     },
     "refreshServerStatus": {
         "message": "刷新节点状态"
@@ -768,10 +768,10 @@
         }
     },
     "serverNodeEmpty": {
-        "message": "尚未配置镜像站"
+        "message": "暂无备用节点，可刷新列表源或手动添加。"
     },
     "serverNodePreferred": {
-        "message": "主站"
+        "message": "首选节点"
     },
     "serverNodeFallback": {
         "message": "镜像"
@@ -2914,5 +2914,41 @@
     },
     "dynamicSponsorRegexRuleReset": {
         "message": "重置"
+    },
+    "serverCatalogSources": {
+        "message": "远程服务器列表源"
+    },
+    "serverCatalogSourcesDescription": {
+        "message": "每行填写一个 HTTPS JSON 地址，兼容 server_list schemaVersion 3。多个源按填写顺序合并，同一服务器地址只保留一次。插件每 6 小时更新列表。"
+    },
+    "refreshServerCatalogs": {
+        "message": "立即刷新"
+    },
+    "resetServerCatalogSources": {
+        "message": "恢复默认列表源"
+    },
+    "followServerLists": {
+        "message": "使用远程列表中的节点作为备用"
+    },
+    "serverCatalogPending": {
+        "message": "等待获取列表"
+    },
+    "serverCatalogFailed": {
+        "message": "获取失败：$1"
+    },
+    "serverCatalogCached": {
+        "message": "获取失败，继续使用上次列表：$1"
+    },
+    "serverCatalogUpdated": {
+        "message": "$1 个节点 · 获取于 $2"
+    },
+    "preferServer": {
+        "message": "设为首选"
+    },
+    "serverProviderLink": {
+        "message": "提供者链接"
+    },
+    "serverCatalogSaveFailed": {
+        "message": "列表源保存失败，请重试。"
     }
 }

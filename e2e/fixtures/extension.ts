@@ -2,7 +2,7 @@ import { test as base, chromium, expect, type BrowserContext, type Page, type Wo
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { sponsorBlockApiPattern } from "../support/serverConfig";
+import { officialServers, sponsorBlockApiPattern } from "../support/serverConfig";
 
 type ExtensionFixtures = {
     extensionContext: BrowserContext;
@@ -116,6 +116,25 @@ export const test = base.extend<ExtensionFixtures>({
                     }),
                 ]);
             });
+            if (process.env.BSB_E2E_LIVE_API !== "1") {
+                await context.route("https://catalog.bsb.example/servers.json", route => route.fulfill({
+                    status: 200, contentType: "application/json", body: JSON.stringify({
+                        schemaVersion: 3, updatedAt: "2026-12-08", servers: officialServers.map(node => ({
+                            url: node.address, role: node.kind, owner: "example", upstreamUrl: "",
+                            provider: { name: "", url: "" },
+                        })),
+                    }),
+                }));
+                await serviceWorker.evaluate(async (mockNodes) => {
+                    const source = "https://catalog.bsb.example/servers.json";
+                    await chrome.storage.sync.set({ serverListSources: [source] });
+                    await chrome.storage.local.set({ serverCatalogs: { [source]: {
+                        lastAttempt: Date.now(), status: "success", error: "", snapshot: {
+                            source, updatedAt: "2026-12-08", fetchedAt: Date.now(), nodes: mockNodes,
+                        },
+                    } } });
+                }, officialServers);
+            }
             await new Promise((resolve) => setTimeout(resolve, 1800));
             await Promise.all(
                 context

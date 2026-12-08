@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { builtinServers } from "../src/config/officialServers";
+import { DEFAULT_SERVER_LIST_SOURCES, parseServerCatalog } from "../src/config/serverCatalog";
 import type { ServerPreferences } from "../src/config/officialServers";
 
 jest.mock("../src/utils/", () => ({ isFirefox: () => false }));
@@ -42,65 +42,50 @@ async function loadConfig(sync: Record<string, unknown>, local: Record<string, u
 
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
-test("fresh installs follow the new default primary instead of treating it as a custom server", async () => {
+test("fresh installs have a remote source and no built-in BSB nodes", async () => {
     const { Config, servers } = await loadConfig({});
-    expect(servers.getEffectiveServers().primary).toBe("https://bsb.prts.cc");
+    expect(Config.config.serverListSources).toEqual(DEFAULT_SERVER_LIST_SOURCES);
+    expect(servers.getEffectiveServers()).toEqual({ primary: "", mirrors: [] });
     expect(Config.config.serverPreferences.primary).toBeNull();
-    expect(Config.config.serverPreferences.followOfficial).toBe(true);
-    expect(servers.getEffectiveServers().mirrors).toEqual(builtinServers.nodes.slice(1).map(node => node.address));
 });
 
-test.each([
-    { serverAddress: "https://bsbsb.top" },
-    { serverPreferences: { migratedFrom: "0.16.0", primary: null, followOfficial: true, excludedIds: [], added: [] } },
-])("default preferences replace the old cached primary and fallback servers: %j", async (sync) => {
-    const { servers } = await loadConfig(sync, {
-        officialServers: {
-            version: 1, nodes: [
-                { id: "official-primary", address: "https://bsbsb.top", kind: "primary" },
-                { id: "official-alias", address: "https://bsbsb.cc", kind: "alias" },
-                { id: "official-mirror", address: "http://103.236.70.57:9876", kind: "mirror" },
-            ],
-        },
+test("old OTA caches and compile defaults cannot introduce nodes", async () => {
+    const { servers } = await loadConfig({ serverAddress: "https://retired.example" }, {
+        officialServers: { version: 99, nodes: [{ id: "old", address: "https://old.example", kind: "primary" }] },
     });
-    expect(servers.getEffectiveServers()).toEqual({
-        primary: "https://bsb.prts.cc", mirrors: ["https://bsb.mugendaimewtype.com"],
-    });
+    expect(servers.getEffectiveServers()).toEqual({ primary: "", mirrors: [] });
 });
 
-test("existing stored addresses are repaired once and match the addresses exposed to the UI and router", async () => {
+test("migration preserves saved manual addresses and switches exclusions to URL once", async () => {
     const sync: Record<string, unknown> = { serverPreferences: {
-        migratedFrom: "0.16.0", primary: " https://user-primary.example/ ", followOfficial: true,
-        excludedIds: [], added: ["https://user.example/", "https://user.example"],
+        migratedFrom: "0.16.0", primary: " https://manual.example/ ", followOfficial: true,
+        excludedIds: ["old-node-id"], added: ["https://fallback.example/", "https://fallback.example"],
     } };
-    const local: Record<string, unknown> = { officialServers: {
-        version: builtinServers.version + 1, nodes: [{ id: "mirror", address: "https://mirror.example/", kind: "mirror" }],
-    } };
+    const source = DEFAULT_SERVER_LIST_SOURCES[0];
+    const snapshot = parseServerCatalog(JSON.stringify({ schemaVersion: 3, updatedAt: "2026-12-08", servers: [{
+        owner: "example", url: "https://remote.example", role: "mirror", upstreamUrl: "", provider: { name: "", url: "" },
+    }] }), source);
+    const local = { serverCatalogs: { [source]: { lastAttempt: 1, status: "success", error: "", snapshot } } };
     const first = await loadConfig(sync, local);
-    expect(first.servers.getEffectiveServers()).toEqual({
-        primary: "https://user-primary.example", mirrors: ["https://mirror.example", "https://user.example"],
-    });
-    expect((sync.serverPreferences as ServerPreferences).primary).toBe("https://user-primary.example");
-    expect((sync.serverPreferences as ServerPreferences).added).toEqual(["https://user.example"]);
-    expect(local.officialServers).toEqual({
-        version: builtinServers.version + 1, nodes: [{ id: "mirror", address: "https://mirror.example", kind: "mirror" }],
-    });
+    expect(first.servers.getEffectiveServers()).toEqual({ primary: "https://manual.example", mirrors: ["https://remote.example", "https://fallback.example"] });
+    expect(first.Config.config.serverPreferences).toMatchObject({ catalogVersion: 1, excludedIds: [] });
+    first.Config.config.serverPreferences = { ...first.Config.config.serverPreferences, excludedIds: ["https://remote.example"] };
+    jest.runOnlyPendingTimers();
     const second = await loadConfig(sync, local);
-    second.servers.getEffectiveServers();
+    expect(second.servers.getEffectiveServers()).toEqual({ primary: "https://manual.example", mirrors: ["https://fallback.example"] });
     expect(second.syncWrites.some(write => "serverPreferences" in write)).toBe(false);
-    expect(second.localWrites.some(write => "officialServers" in write)).toBe(false);
 });
 
-test("writing preferences through the configuration proxy saves canonical addresses before reload", async () => {
+test("saving preferences stores canonical manual addresses", async () => {
     const sync: Record<string, unknown> = {};
     const { Config, servers } = await loadConfig(sync);
     Config.config.serverPreferences = {
-        ...Config.config.serverPreferences, primary: "https://manual.example/path/", followOfficial: false,
+        ...Config.config.serverPreferences, primary: "https://manual.example/", followOfficial: false,
         added: [" https://fallback.example/ ", "https://fallback.example"],
     };
     jest.runOnlyPendingTimers();
     const persisted = sync.serverPreferences as ServerPreferences;
-    expect(persisted.primary).toBe("https://manual.example/path");
+    expect(persisted.primary).toBe("https://manual.example");
     expect(persisted.added).toEqual(["https://fallback.example"]);
     expect(servers.getEffectiveServers()).toEqual({ primary: persisted.primary, mirrors: persisted.added });
 });

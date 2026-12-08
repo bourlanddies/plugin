@@ -310,7 +310,7 @@ test("shows mirror servers as individual rows and removes one", async ({
         ),
     ]);
     expect(Math.max(...actionRightEdges) - Math.min(...actionRightEdges)).toBeLessThanOrEqual(1);
-    await expect(settings.locator("textarea")).toHaveCount(0);
+    await expect(settings.locator("#serverListSources")).toHaveCount(1);
     await expect(settings.locator(".server-node-row")).toHaveCount(mirrorServerAddresses.length + 1);
     await expect(settings.locator("#serverNodeCount")).toContainText(String(mirrorServerAddresses.length + 1));
     await expect(settings.locator(".server-node-badge.official")).toHaveCount(mirrorServerAddresses.length);
@@ -336,7 +336,7 @@ test("shows mirror servers as individual rows and removes one", async ({
     await communityMirror.locator("[data-server-action='remove']").click();
 
     await expectSyncStorage(extensionServiceWorker, "serverPreferences", {
-        migratedFrom: "0.16.0", primary: null, followOfficial: true, excludedIds: [], added: [],
+        migratedFrom: "0.16.0", catalogVersion: 1, primary: null, followOfficial: true, excludedIds: [], added: [],
     });
     await expect(settings.locator(".server-node-row")).toHaveCount(mirrorServerAddresses.length);
 });
@@ -379,7 +379,7 @@ test("checks an edited primary server before saving it", async ({
 
     await saveButton.click();
     await expectSyncStorage(extensionServiceWorker, "serverPreferences", {
-        migratedFrom: "0.16.0", primary: draftAddress, followOfficial: false, excludedIds: [], added: [],
+        migratedFrom: "0.16.0", catalogVersion: 1, primary: draftAddress, followOfficial: true, excludedIds: [], added: [],
     });
     await expect(saveButton).toBeDisabled();
 });
@@ -513,7 +513,7 @@ test("uses a later mirror when earlier nodes fail a hash request", async ({
         );
     }, [...officialServers.map((node) => node.address), customMirrorAddress]
         .map((address) => `${new URL(address).origin}/*`));
-    expect(requiredHostPermissions).toEqual([...officialServers.map(() => true), false]);
+    expect(requiredHostPermissions).toEqual([...officialServers.map(() => true), true]);
 
     await extensionContext.unroute(sponsorBlockApiPattern());
     for (const [address, status, body] of responses) {

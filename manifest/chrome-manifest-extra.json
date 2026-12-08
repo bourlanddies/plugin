@@ -11,8 +11,7 @@
   ],
   "host_permissions": [
     "https://*.bilibili.com/*",
-    "https://bsb.prts.cc/*",
-    "https://bsb.mugendaimewtype.com/*"
+    "https://*/*"
   ],
   "optional_host_permissions": [
     "*://*/*"

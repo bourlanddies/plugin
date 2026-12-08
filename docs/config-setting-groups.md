@@ -50,10 +50,10 @@ npm run settings:overview
 #### 服务器与镜像
 
 - id: `server`
-- 同步（5）: `invidiousInstances`, `serverAddress`, `mirrorServerAddresses`, `serverPreferences`, `testingServer`
-- 本地（1）: `officialServers`
-- 格式修正：`serverPreferences`
-- 迁移：两个历史默认地址 → 当前默认；没存过偏好时从旧地址字段推导一次（**依赖「先改地址、后推导偏好」的顺序**）
+- 同步（5）: `invidiousInstances`, `serverAddress`, `mirrorServerAddresses`, `serverPreferences`, `serverListSources`
+- 本地（1）: `serverCatalogs`
+- 格式修正：`serverPreferences`、`serverListSources`
+- 迁移：未保存服务器偏好的安装转为远程列表；保留已保存的手动节点，旧 OTA 缓存不参与路由；首次迁移清除旧节点 ID 排除项
 
 #### 统计上报
 

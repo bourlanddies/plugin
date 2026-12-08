@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
-import * as CompileConfig from "../config.json";
+import { DEFAULT_SERVER_LIST_SOURCES, normalizeServerListSources } from "./config/serverCatalog";
 import Config from "./config";
 import {
     normalizeServerAddress,
@@ -541,13 +541,15 @@ function optionsConfigUpdateListener(changes: StorageChangesObject) {
         }
     }
 
-    if (changes.serverPreferences || changes.serverAddress || changes.mirrorServerAddresses) {
+    if (changes.serverListSources || changes.serverPreferences) renderServerCatalogSources();
+    if (changes.serverPreferences || changes.serverAddress || changes.mirrorServerAddresses || changes.serverListSources) {
         refreshServerStatus();
     }
 }
 
 function optionsLocalConfigUpdateListener(changes: StorageChangesObject) {
-    if (changes[SERVER_ROUTER_STORAGE_KEY] || changes.officialServers) {
+    if (changes.serverCatalogs) renderServerCatalogSources();
+    if (changes[SERVER_ROUTER_STORAGE_KEY] || changes.serverCatalogs) {
         refreshServerStatus();
     }
 
@@ -757,7 +759,101 @@ async function requestServerPermissions(addresses: string[]): Promise<boolean> {
     });
 }
 
+function renderServerCatalogSources(): void {
+    const input = document.getElementById("serverListSources") as HTMLTextAreaElement;
+    const status = document.getElementById("serverListSourceStatus");
+    if (!input || !status) return;
+    const resolved = Config.config.serverListSources.join("\n");
+    if (document.activeElement !== input && (!input.dataset.savedValue || input.value === input.dataset.savedValue)) {
+        input.value = resolved;
+    }
+    input.dataset.savedValue = resolved;
+    const follow = document.getElementById("followServerLists") as HTMLInputElement;
+    if (follow) follow.checked = Config.config.serverPreferences.followOfficial;
+    status.replaceChildren();
+    for (const source of Config.config.serverListSources) {
+        const state = Config.local.serverCatalogs?.[source];
+        const row = document.createElement("div");
+        row.className = "server-catalog-source-status";
+        const title = document.createElement("div");
+        title.textContent = source;
+        const detail = document.createElement("div");
+        if (!state) detail.textContent = chrome.i18n.getMessage("serverCatalogPending");
+        else if (state.status === "failed") detail.textContent = chrome.i18n.getMessage(
+            state.snapshot ? "serverCatalogCached" : "serverCatalogFailed", [state.error]
+        );
+        else detail.textContent = chrome.i18n.getMessage("serverCatalogUpdated", [
+            String(state.snapshot?.nodes.length ?? 0), new Date(state.snapshot.fetchedAt).toLocaleString(),
+        ]);
+        row.append(title, detail);
+        status.append(row);
+    }
+}
+
+function refreshCatalogFromOptions(button: HTMLButtonElement): void {
+    button.disabled = true;
+    chrome.runtime.sendMessage({ message: "refreshServerCatalogs" }, () => {
+        button.disabled = false;
+        if (chrome.runtime.lastError) showMessage(chrome.runtime.lastError.message);
+        renderServerCatalogSources();
+        refreshServerStatus();
+    });
+}
+
+function setupServerCatalogSources(): void {
+    const input = document.getElementById("serverListSources") as HTMLTextAreaElement;
+    const save = document.getElementById("saveServerListSources") as HTMLButtonElement;
+    const refresh = document.getElementById("refreshServerListSources") as HTMLButtonElement;
+    const reset = document.getElementById("resetServerListSources") as HTMLButtonElement;
+    const follow = document.getElementById("followServerLists") as HTMLInputElement;
+    const saveSources = async (sources: string[], button: HTMLButtonElement) => {
+        // permissions.request 必须直接在点击回调中启动，兼容 Firefox。
+        if (!await requestServerPermissions(sources)) return;
+        Config.config.serverListSources = sources;
+        await Config.flushSyncWrites();
+        if (Config.hasFailedSyncWrite("serverListSources")) {
+            showMessage(chrome.i18n.getMessage("serverCatalogSaveFailed"), "error");
+            return;
+        }
+        input.value = sources.join("\n");
+        renderServerCatalogSources();
+        refreshCatalogFromOptions(button);
+    };
+    save.addEventListener("click", () => {
+        try {
+            const sources = normalizeServerListSources(input.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+            void saveSources(sources, save);
+        } catch (error) { showMessage(error.message); }
+    });
+    reset.addEventListener("click", () => { void saveSources([...DEFAULT_SERVER_LIST_SOURCES], reset); });
+    refresh.addEventListener("click", () => refreshCatalogFromOptions(refresh));
+    follow.checked = Config.config.serverPreferences.followOfficial;
+    follow.addEventListener("change", () => {
+        Config.config.serverPreferences = { ...Config.config.serverPreferences, followOfficial: follow.checked };
+    });
+    renderServerCatalogSources();
+}
+
+function appendServerMetadata(container: HTMLElement, address: string): void {
+    const node = getOfficialServers().nodes.find(node => node.address === address);
+    if (!node) return;
+    const metadata = document.createElement("span");
+    metadata.className = "server-node-catalog-metadata";
+    metadata.textContent = [node.owner, node.provider?.name].filter(Boolean).join(" · ");
+    metadata.title = [node.source, node.upstreamUrl].filter(Boolean).join("\n");
+    container.append(metadata);
+    if (node.provider?.url) {
+        const provider = document.createElement("a");
+        provider.href = node.provider.url;
+        provider.target = "_blank";
+        provider.rel = "noopener noreferrer";
+        provider.textContent = chrome.i18n.getMessage("serverProviderLink");
+        container.append(provider);
+    }
+}
+
 function setupServerList(element: HTMLElement): void {
+    setupServerCatalogSources();
     const input = element.querySelector(".server-new-address") as HTMLInputElement;
     const addButton = element.querySelector(".server-add-button") as HTMLButtonElement;
     const resetButton = element.querySelector(".server-list-reset") as HTMLButtonElement;
@@ -808,6 +904,8 @@ function setupServerList(element: HTMLElement): void {
             void probeServerNode(address, button);
         } else if (button.dataset.serverAction === "remove") {
             removeServer(address);
+        } else if (button.dataset.serverAction === "prefer") {
+            setPrimaryServer(address);
         }
     });
 
@@ -910,11 +1008,17 @@ function renderServerStatus(status: ServerRouterStatus): void {
     const primaryRole = primaryRow.querySelector<HTMLElement>(".server-node-role");
     const primaryKind = getServerKind(primaryAddress, getOfficialServers());
     primaryRow.dataset.serverKind = primaryKind;
-    if (primaryRole) primaryRole.textContent = chrome.i18n.getMessage(SERVER_KIND_MESSAGE[primaryKind]);
+    if (primaryRole) primaryRole.textContent = chrome.i18n.getMessage("serverNodePreferred") +
+        (primaryAddress ? ` · ${chrome.i18n.getMessage(SERVER_KIND_MESSAGE[primaryKind])}` : "");
     const primarySource = document.getElementById("primaryServerSource");
     if (primarySource) primarySource.textContent = chrome.i18n.getMessage(
         Config.config.serverPreferences.primary === null ? "serverSourceOfficial" : "serverSourceManual"
     );
+    const primaryMetadata = document.getElementById("primaryServerMetadata");
+    if (primaryMetadata) {
+        primaryMetadata.replaceChildren();
+        appendServerMetadata(primaryMetadata, primaryAddress);
+    }
     if (primaryInput && primaryInput.dataset.resolvedAddress !== primaryAddress &&
         document.activeElement !== primaryInput &&
         (!primaryInput.dataset.resolvedAddress || primaryInput.value === primaryInput.dataset.resolvedAddress)) {
@@ -980,6 +1084,7 @@ function renderServerStatus(status: ServerRouterStatus): void {
         source.textContent = chrome.i18n.getMessage(Config.config.serverPreferences.added.includes(node.address)
             ? "serverSourceManual" : "serverSourceOfficial");
         meta.append(source);
+        appendServerMetadata(meta, node.address);
 
         copy.append(address, meta);
 
@@ -1003,6 +1108,7 @@ function renderServerStatus(status: ServerRouterStatus): void {
         const actions = document.createElement("div");
         actions.className = "server-node-actions";
         actions.append(
+            createServerNodeAction("preferServer", "prefer"),
             createServerNodeAction("checkServerStatus", "check"),
             createServerNodeAction("removeServer", "remove")
         );
@@ -1086,10 +1192,9 @@ function copyDebugOutputToClipboard() {
 
     // Sanitise sensitive user config values
     delete output.config.userID;
-    output.config.serverAddress =
-        output.config.serverAddress === CompileConfig.serverAddress
-            ? "Default server address"
-            : "Custom server address";
+    output.config.serverAddress = "Legacy server address";
+    output.config.serverListSources = output.config.serverListSources.length;
+    output.config.serverPreferences.excludedIds = output.config.serverPreferences.excludedIds.length;
     output.config.mirrorServerAddresses = output.config.mirrorServerAddresses.length;
     output.config.serverPreferences = {
         ...output.config.serverPreferences,

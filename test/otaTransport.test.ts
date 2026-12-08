@@ -5,7 +5,8 @@ jest.mock("../src/config", () => ({
     __esModule: true,
     default: {
         ready: Promise.resolve(),
-        config: { serverPreferences: { primary: "https://primary.test", followOfficial: false, added: [], excludedIds: [] } },
+        local: { serverCatalogs: {} },
+        config: { serverListSources: [], serverPreferences: { primary: "https://primary.test", followOfficial: false, added: [], excludedIds: [] } },
     },
 }));
 

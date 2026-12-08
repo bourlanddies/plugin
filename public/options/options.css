@@ -525,6 +525,39 @@ input[type="number"] {
 	padding-left: 0;
 }
 
+.server-catalog-sources {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	resize: vertical;
+	margin: 8px 0;
+	font: inherit;
+	overflow-wrap: anywhere;
+}
+
+.server-catalog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+#serverListSourceStatus {
+	display: grid;
+	gap: 8px;
+	margin: 12px 0;
+	font-size: 13px;
+	overflow-wrap: anywhere;
+}
+
+.server-follow-list {
+	display: block;
+	margin: 12px 0;
+}
+
+.server-node-catalog-metadata {
+	overflow-wrap: anywhere;
+}
+
 #advanced .server-settings > .server-settings-heading {
 	min-height: 0;
 	padding: 10px 0 12px;
@@ -549,10 +582,10 @@ input[type="number"] {
 }
 
 .server-primary-main {
-	display: grid;
-	grid-template-columns: minmax(110px, auto) minmax(220px, 1fr);
+	display: flex;
+	flex-direction: column;
 	gap: 10px;
-	align-items: center;
+	align-items: stretch;
 }
 
 .server-address-input {
@@ -577,6 +610,11 @@ input[type="number"] {
 	display: flex;
 	align-items: center;
 	gap: 8px;
+}
+
+.server-node-heading,
+.server-node-meta {
+	flex-wrap: wrap;
 }
 
 .server-mirror-actions {

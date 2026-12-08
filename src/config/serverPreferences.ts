@@ -1,17 +1,23 @@
 import Config from "../config";
 import {
-    builtinServers, isOfficialServers, normalizeOfficialServers, normalizeServerPreferences,
+    normalizeServerPreferences,
     resolveServers, OfficialServers,
 } from "./officialServers";
 import { normalizeServerAddress } from "./serverConfig";
 
 export function getOfficialServers(): OfficialServers {
-    const remote = Config.local?.officialServers;
-    if (!isOfficialServers(remote) || remote.version <= builtinServers.version) return builtinServers;
-    const normalized = normalizeOfficialServers(remote);
-    // Repair snapshots saved before address normalization was enforced, without waiting for a newer OTA version.
-    if (normalized !== remote) Config.local.officialServers = normalized;
-    return normalized;
+    const seen = new Set<string>();
+    const nodes: OfficialServers["nodes"] = [];
+    for (const source of Config.config.serverListSources) {
+        const snapshot = Config.local.serverCatalogs?.[source]?.snapshot;
+        if (!snapshot || snapshot.source !== source) continue;
+        for (const node of snapshot.nodes) {
+            if (seen.has(node.address)) continue;
+            seen.add(node.address);
+            nodes.push(node);
+        }
+    }
+    return { nodes };
 }
 
 export function getEffectiveServers() {
@@ -21,12 +27,8 @@ export function getEffectiveServers() {
 export function setPrimaryServer(address: string | null): void {
     if (address !== null) address = normalizeServerAddress(address);
     const preferences = Config.config.serverPreferences;
-    const official = getOfficialServers();
-    const isOfficial = address === null || official.nodes.map((node) => normalizeServerAddress(node.address))
-        .includes(normalizeServerAddress(address));
     Config.config.serverPreferences = normalizeServerPreferences({
         ...preferences, primary: address,
-        followOfficial: isOfficial,
     });
 }
 

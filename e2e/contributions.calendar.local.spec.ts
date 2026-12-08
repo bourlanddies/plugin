@@ -1,3 +1,4 @@
+import { localSponsorBlockServerUrl } from "./support/localSponsorBlockServer";
 import { expect, test } from "./fixtures/extension";
 import { writeSyncStorage } from "./support/extensionStorage";
 import type { ContributionStats } from "../src/contributions/model";
@@ -6,7 +7,7 @@ import path from "path";
 test("@local-server calendar shows floating date details without reserving space", async ({
     extensionPage: page, extensionId, extensionServiceWorker: worker,
 }) => {
-    await writeSyncStorage(worker, { testingServer: true, darkMode: true });
+    await writeSyncStorage(worker, { serverListSources: [], serverPreferences: { migratedFrom: "0.16.0", catalogVersion: 1, primary: localSponsorBlockServerUrl, followOfficial: false, excludedIds: [], added: [] }, darkMode: true });
     await page.setViewportSize({ width: 1440, height: 1100 });
     await page.goto(`chrome-extension://${extensionId}/contributions/index.html`);
     await page.locator(".calendar-disclosure > summary").click();

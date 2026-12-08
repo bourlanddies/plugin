@@ -277,7 +277,7 @@ function App() {
     }, []);
     React.useEffect(() => {
         const changed = (changes: Record<string, unknown>) => {
-            if (["userID", "serverPreferences", "testingServer", "officialServers"].some((key) => key in changes)) {
+            if (["userID", "serverPreferences", "serverListSources", "serverCatalogs"].some((key) => key in changes)) {
                 setData(null);
                 setRetry((n) => n + 1);
             }

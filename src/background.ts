@@ -2,6 +2,7 @@ import { isCommunityStats } from "./contributions/communityModel";
 import { contributionValidator } from "./contributions/model";
 import "content-scripts-register-polyfill";
 import Config from "./config";
+import { refreshServerCatalogs, setupServerCatalogs } from "./requests/background/serverCatalogUpdate";
 import { reportCidReplacement } from "./requests/background/cidReplacement";
 import { claimExtensionUpdateNotice, ignoreExtensionUpdateNotice } from "./requests/background/extensionUpdateNotice";
 import { checkExtensionUpdate, setupExtensionUpdates } from "./requests/background/extensionUpdate";
@@ -23,6 +24,7 @@ const popupPort: Record<string, chrome.runtime.Port> = {};
 const contentScriptRegistrations = {};
 
 setupBackgroundRequestProxy();
+setupServerCatalogs();
 setupExtensionUpdates();
 setupTabUpdates(Config);
 
@@ -213,6 +215,11 @@ async function unregisterFirefoxContentScript(id: string) {
 
 function setupBackgroundRequestProxy() {
     chrome.runtime.onMessage.addListener((request, sender, callback) => {
+        if (request.message === "refreshServerCatalogs") {
+            if (sender.id !== chrome.runtime.id || !sender.url?.startsWith(chrome.runtime.getURL(""))) return false;
+            refreshServerCatalogs(true).then(() => callback({ ok: true })).catch(() => callback({ ok: false }));
+            return true;
+        }
         if (request.message === "claimExtensionUpdateNotice") {
             claimExtensionUpdateNotice(request.version, sender).then(callback).catch(() => callback(null));
             return true;

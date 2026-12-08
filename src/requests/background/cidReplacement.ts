@@ -77,7 +77,7 @@ async function runReport(candidates: CidReplacementCandidate[]): Promise<ReportR
     const userID = Config.config.userID;
     if (!Config.config.isVip || typeof userID !== "string" || !userID.trim()) return skipped;
     // Store no private ID. Account/server changes permit a new permission check.
-    const scope = await getHash(JSON.stringify([await getHash(userID), getEffectiveServers(), Config.config.testingServer]), 1);
+    const scope = await getHash(JSON.stringify([await getHash(userID), getEffectiveServers()]), 1);
     const saved = await readState();
     const state: ReportState = saved?.scope === scope && saved.pairs && typeof saved.pairs === "object"
         ? saved : { scope, nextRequestAt: 0, forbidden: false, pairs: {} };

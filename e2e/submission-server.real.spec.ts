@@ -1,3 +1,4 @@
+import { localSponsorBlockServerUrl } from "./support/localSponsorBlockServer";
 import { randomInt, randomUUID } from "crypto";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures/extension";
@@ -60,7 +61,7 @@ test("@real @local-server submits a recorded segment to the configured local ser
         defaultCategory: "sponsor",
         showCategoryGuidelines: false,
         sponsorTimesContributed: 0,
-        testingServer: true,
+        serverListSources: [], serverPreferences: { migratedFrom: "0.16.0", catalogVersion: 1, primary: localSponsorBlockServerUrl, followOfficial: false, excludedIds: [], added: [] },
         userID: `playwright-e2e-${randomUUID()}-${randomUUID()}`,
     });
     await openRealBilibiliPage(extensionPage, testInfo, submissionVideoUrl);

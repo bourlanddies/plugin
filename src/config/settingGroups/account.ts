@@ -1,6 +1,6 @@
-import * as CompileConfig from "../../../config.json";
 import { Category } from "../../types";
-import { OfficialServers, ServerPreferences, migrateServerPreferences, normalizeServerPreferences } from "../officialServers";
+import { ServerPreferences, defaultServerPreferences, normalizeServerPreferences } from "../officialServers";
+import { DEFAULT_SERVER_LIST_SOURCES, normalizeServerListSources, ServerCatalogState } from "../serverCatalog";
 import { composeSettingGroup } from "./compose";
 import { defineSettingGroup } from "./types";
 
@@ -43,26 +43,19 @@ export interface ServerSettings {
     serverAddress: string;
     mirrorServerAddresses: string[];
     serverPreferences: ServerPreferences;
-    testingServer: boolean;
+    serverListSources: string[];
 }
 
 export interface ServerStorage {
-    // 官方服务器节点列表由 OTA 下发，仅保存在本地
-    officialServers: OfficialServers | null;
+    serverCatalogs: Record<string, ServerCatalogState>;
 }
 
 const serverDefaults = {
     invidiousInstances: ["invidious.snopyta.org"], // leave as default
-    serverAddress: CompileConfig.serverAddress,
-    mirrorServerAddresses: CompileConfig.mirrorServerAddresses,
-    serverPreferences: {
-        migratedFrom: "0.16.0" as const,
-        primary: null,
-        followOfficial: true,
-        excludedIds: [],
-        added: [],
-    },
-    testingServer: false,
+    serverAddress: "",
+    mirrorServerAddresses: [],
+    serverPreferences: defaultServerPreferences(),
+    serverListSources: DEFAULT_SERVER_LIST_SOURCES,
 };
 
 /** 服务器地址、镜像与 Invidious 实例：决定请求发到哪。 */
@@ -71,31 +64,26 @@ export const serverGroup = defineSettingGroup<ServerSettings, ServerStorage>({
     label: "服务器与镜像",
     sync: serverDefaults,
     local: {
-        officialServers: null,
+        serverCatalogs: {},
     },
+    legacyKeys: { testingServer: "drop" },
 
     normalize(key, value) {
         if (value === undefined) return value;
         if (key === "serverPreferences" && value !== null) return normalizeServerPreferences(value as ServerPreferences);
+        if (key === "serverListSources") {
+            try { return normalizeServerListSources(value); }
+            catch { return [...DEFAULT_SERVER_LIST_SOURCES]; }
+        }
         return value;
     },
 
     migrate(config, context) {
-        // v0.1.8 / v0.8.2 的旧默认服务器地址
-        if (config["serverAddress"].includes("47.103.74.95")) {
-            config["serverAddress"] = CompileConfig.serverAddress;
-        }
-        if (config["serverAddress"].includes("115.190.32.254")) {
-            config["serverAddress"] = CompileConfig.serverAddress;
-        }
-
-        // 服务器偏好在 0.16.0 引入；只有用户从没存过偏好时，才从旧的地址字段推导一次
+        // 旧地址字段不含配置来源，转为远程列表；已明确保存的首选节点与手动节点继续使用。
         if (!context.initialSyncKeys.has("serverPreferences") || !config["serverPreferences"]) {
-            config["serverPreferences"] = migrateServerPreferences(
-                config["serverAddress"],
-                config["mirrorServerAddresses"],
-                context.initialSyncKeys.has("mirrorServerAddresses")
-            );
+            config["serverPreferences"] = defaultServerPreferences();
+        } else if (config["serverPreferences"].catalogVersion !== 1) {
+            config["serverPreferences"] = { ...config["serverPreferences"], catalogVersion: 1, excludedIds: [] };
         }
     },
 });

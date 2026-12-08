@@ -83,7 +83,7 @@ npx playwright test --list --grep '@real' --grep-invert '@local-server'
 
 ## 验证向本地服务提交片段
 
-此用例会在测试数据库中新建片段。先在 `config.json` 的 `testingServerAddress` 启动 SponsorBlockServer，再运行以下命令。
+此用例会在测试数据库中新建片段。先在 `BSB_E2E_LOCAL_SERVER_URL` 指定的地址启动 SponsorBlockServer（默认 `http://127.0.0.1:9876`），再运行以下命令。
 
 ```bash
 npm run test:e2e:local-server

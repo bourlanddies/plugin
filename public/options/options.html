@@ -824,20 +824,18 @@
 					<div class="small-description">__MSG_copyDebugInformationOptions__</div>
 				</div>
 
-				<div data-type="toggle" data-sync="testingServer" data-confirm-message="testingServerWarning"
-					data-no-safari="true">
-					<div class="switch-container">
-						<label class="switch">
-							<input id="testingServer" type="checkbox" />
-							<span class="slider round"></span>
-						</label>
-						<label class="switch-label" for="testingServer"> __MSG_enableTestingServer__ </label>
+				<div class="server-settings section">
+					<h3>__MSG_serverCatalogSources__</h3>
+					<div class="small-description">__MSG_serverCatalogSourcesDescription__</div>
+					<label for="serverListSources">__MSG_serverCatalogSources__</label>
+					<textarea id="serverListSources" class="option-text-box server-catalog-sources" rows="3" spellcheck="false"></textarea>
+					<div class="server-catalog-actions">
+						<button class="option-button" id="saveServerListSources" type="button">__MSG_save__</button>
+						<button class="server-node-action" id="refreshServerListSources" type="button">__MSG_refreshServerCatalogs__</button>
+						<button class="server-node-action" id="resetServerListSources" type="button">__MSG_resetServerCatalogSources__</button>
 					</div>
-
-					<div class="small-description">__MSG_whatEnableTestingServer__</div>
-				</div>
-
-				<div class="server-settings section" data-dependent-on="testingServer" data-dependent-on-inverted="true">
+					<div id="serverListSourceStatus" aria-live="polite"></div>
+					<label class="server-follow-list"><input type="checkbox" id="followServerLists" /> __MSG_followServerLists__</label>
 					<h3>__MSG_serverNodeStatus__</h3>
 
 					<div class="server-settings-heading">
@@ -850,6 +848,7 @@
 								<div class="server-node-heading">
 									<span class="server-node-role">__MSG_serverNodePreferred__</span>
                                     <span id="primaryServerSource" class="server-node-badge"></span>
+									<span id="primaryServerMetadata" class="server-node-meta"></span>
 								</div>
 							</div>
 

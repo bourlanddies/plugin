@@ -1,3 +1,4 @@
+import { localSponsorBlockServerUrl } from "./support/localSponsorBlockServer";
 import { expect, test } from "./fixtures/extension";
 import { writeSyncStorage, writeLocalStorage, readLocalStorage } from "./support/extensionStorage";
 import path from "path";
@@ -9,7 +10,7 @@ test("@local-server contribution page uses real backend without new permissions"
     extensionContext: context,
 }) => {
     await writeSyncStorage(worker, {
-        testingServer: true,
+        serverListSources: [], serverPreferences: { migratedFrom: "0.16.0", catalogVersion: 1, primary: localSponsorBlockServerUrl, followOfficial: false, excludedIds: [], added: [] },
         darkMode: false,
         userID: "00000000-0000-4000-8000-000000000001",
     });

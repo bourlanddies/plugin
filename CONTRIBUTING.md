@@ -40,4 +40,6 @@
 
 Playwright 页面集成测试的安装、运行方式和 Bilibili 风控排查见 [Playwright 页面集成测试](docs/playwright-e2e.md)。
 
+服务器列表源、远程 JSON 格式、节点路由与缓存见[远程服务器列表](docs/server-catalog.md)。
+
 插件有可能在初次打开的时候不正常加载。如果你发现有问题，可以打开浏览器的插件管理，并手动重新加载插件。

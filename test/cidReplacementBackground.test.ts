@@ -3,7 +3,7 @@ import { callAPI } from "../src/requests/background-request-proxy";
 import { reportCidReplacement } from "../src/requests/background/cidReplacement";
 
 jest.mock("../src/config", () => ({ __esModule: true, default: {
-    ready: Promise.resolve(), config: { isVip: true, userID: "private-test-id", testingServer: false },
+    ready: Promise.resolve(), config: { isVip: true, userID: "private-test-id" },
 } }));
 jest.mock("../src/config/serverPreferences", () => ({ getEffectiveServers: () => ({ primary: "https://test.invalid" }) }));
 jest.mock("../src/utils/hash", () => ({ getHash: async () => "hashed-account-and-server" }));

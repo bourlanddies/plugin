@@ -1,4 +1,4 @@
-import * as CompileConfig from "../../config.json";
+import { refreshServerCatalogs } from "./background/serverCatalogUpdate";
 import Config from "../config";
 import { getEffectiveServers } from "../config/serverPreferences";
 import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
@@ -61,9 +61,15 @@ export async function sendRealRequestToCustomServer(
 
 async function getServerAddresses(): Promise<string[]> {
     await Config.ready;
-    if (Config.config.testingServer) return [CompileConfig.testingServerAddress];
-
-    const servers = getEffectiveServers();
+    let servers = getEffectiveServers();
+    const refresh = refreshServerCatalogs();
+    if (!servers.primary && servers.mirrors.length === 0) {
+        await refresh;
+        servers = getEffectiveServers();
+    } else {
+        // 已有列表缓存或手动节点时，普通请求不等待列表下载。
+        void refresh.catch(error => console.warn("[BSB] Server catalog update failed", error));
+    }
     return [servers.primary, ...servers.mirrors];
 }
 
