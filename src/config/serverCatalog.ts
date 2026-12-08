@@ -47,13 +47,13 @@ function httpsUrl(value: unknown, originOnly: boolean, allowEmpty = false): stri
     return originOnly ? url.origin : url.href;
 }
 
-/** 接受 server_list schemaVersion 3；$schema 指向哪里不影响数据解析。 */
+/** 接受 server_list schemaVersion 4，并兼容 v3；$schema 仅用于编辑器提示。 */
 export function parseServerCatalog(text: string, source: string, fetchedAt = Date.now()): ServerCatalogSnapshot {
     if (new TextEncoder().encode(text).length > SERVER_LIST_MAX_BYTES) throw new Error("服务器列表超过大小限制。");
     const value: unknown = JSON.parse(text);
-    if (!record(value) || value.schemaVersion !== 3 || typeof value.updatedAt !== "string" ||
+    if (!record(value) || (value.schemaVersion !== 3 && value.schemaVersion !== 4) || typeof value.updatedAt !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(value.updatedAt) || !Array.isArray(value.servers) || value.servers.length > 512) {
-        throw new Error("需要 schemaVersion 为 3 的服务器列表 JSON。");
+        throw new Error("需要 schemaVersion 为 4 或 3 的服务器列表 JSON。");
     }
     const seen = new Set<string>();
     const nodes = value.servers.map(server => {
@@ -63,12 +63,18 @@ export function parseServerCatalog(text: string, source: string, fetchedAt = Dat
             typeof server.provider.name !== "string" || server.provider.name.length > 80) {
             throw new Error("服务器记录格式不正确。");
         }
+        if (value.schemaVersion === 4 && (typeof server.region !== "string" || server.region.length > 32 ||
+            typeof server.mode !== "string" || !["", "read-write", "upstream-first", "read-only"].includes(server.mode))) {
+            throw new Error("v4 服务器记录需要有效的 region 和 mode。");
+        }
         const address = httpsUrl(server.url, true);
         if (seen.has(address)) throw new Error(`服务器地址重复：${address}`);
         seen.add(address);
         return {
             id: address, address, kind: server.role as "primary" | "mirror", owner: server.owner,
             upstreamUrl: httpsUrl(server.upstreamUrl, true, true),
+            region: value.schemaVersion === 4 ? server.region as string : "",
+            mode: value.schemaVersion === 4 ? server.mode as OfficialServers["nodes"][number]["mode"] : "",
             provider: { name: server.provider.name, url: httpsUrl(server.provider.url, false, true) }, source,
         };
     });

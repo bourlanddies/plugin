@@ -1,6 +1,6 @@
 import { refreshServerCatalogs } from "./background/serverCatalogUpdate";
 import Config from "../config";
-import { getEffectiveServers } from "../config/serverPreferences";
+import { getEffectiveServers, getOfficialServers } from "../config/serverPreferences";
 import { SERVER_ROUTER_STORAGE_KEY } from "../config/serverConfig";
 import { readResponseText } from "./readResponseText";
 import { objectToURI } from "../utils/";
@@ -75,6 +75,7 @@ async function getServerAddresses(): Promise<string[]> {
 
 export const serverRouter = new ServerRouter({
     getServerAddresses,
+    canWriteToServer: address => getOfficialServers().nodes.find(node => node.address === address)?.mode !== "read-only",
     executeRequest: (type, url, data, headers, signal, clientOptions) =>
         sendRealRequestToCustomServer(type, url, data, headers, signal, clientOptions),
     loadState: () =>

@@ -45,6 +45,35 @@ describe("ServerRouter", () => {
         executeRequest = jest.fn();
     });
 
+    test("只读节点继续读取，写入改用可写节点且不重放", async () => {
+        executeRequest.mockResolvedValue(response(200));
+        const router = new ServerRouter({
+            getServerAddresses: () => [PRIMARY, MIRROR],
+            canWriteToServer: address => address !== PRIMARY,
+            executeRequest, loadState: async () => null, saveState: async () => undefined,
+        });
+        await router.request("GET", HASH_ENDPOINT);
+        expect(executeRequest.mock.calls[0][1]).toBe(PRIMARY + HASH_ENDPOINT);
+        for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
+            executeRequest.mockClear();
+            await router.request(method, "/api/settings", { value: 1 });
+            expect(executeRequest).toHaveBeenCalledTimes(1);
+            expect(executeRequest.mock.calls[0][1]).toBe(MIRROR + "/api/settings");
+        }
+    });
+
+    test("全部节点只读时写入返回不可用，普通读取保持可用", async () => {
+        executeRequest.mockResolvedValue(response(200));
+        const router = new ServerRouter({
+            getServerAddresses: () => [PRIMARY], canWriteToServer: () => false,
+            executeRequest, loadState: async () => null, saveState: async () => undefined,
+        });
+        expect(await router.request("POST", "/api/settings")).toEqual({ ok: false, status: -1, responseText: "" });
+        expect(executeRequest).not.toHaveBeenCalled();
+        expect((await router.request("GET", HASH_ENDPOINT)).ok).toBe(true);
+        expect(executeRequest.mock.calls[0][1]).toBe(PRIMARY + HASH_ENDPOINT);
+    });
+
     test.each([
         ["valid calendar", {}, 1],
         ["wrong user", { publicUserID: "b".repeat(64) }, 2],

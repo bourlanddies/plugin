@@ -2919,7 +2919,7 @@
         "message": "Remote server list sources"
     },
     "serverCatalogSourcesDescription": {
-        "message": "One HTTPS JSON URL per line, compatible with server_list schemaVersion 3. Sources are combined in order and server URLs are deduplicated. Lists refresh every 6 hours."
+        "message": "One HTTPS JSON URL per line, compatible with server_list schemaVersion 4 (also accepts 3). Sources are combined in order and server URLs are deduplicated. Lists refresh every 6 hours."
     },
     "refreshServerCatalogs": {
         "message": "Refresh now"
@@ -2950,5 +2950,14 @@
     },
     "serverCatalogSaveFailed": {
         "message": "Could not save list sources. Please try again."
+    },
+    "serverModeReadWrite": {
+        "message": "Read/write"
+    },
+    "serverModeUpstreamFirst": {
+        "message": "Upstream-first writes"
+    },
+    "serverModeReadOnly": {
+        "message": "Read only"
     }
 }

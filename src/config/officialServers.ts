@@ -8,6 +8,8 @@ export interface OfficialServers {
         kind: "primary" | "mirror";
         owner?: string;
         upstreamUrl?: string;
+        region?: string;
+        mode?: "" | "read-write" | "upstream-first" | "read-only";
         provider?: { name: string; url: string };
         source?: string;
     }[];

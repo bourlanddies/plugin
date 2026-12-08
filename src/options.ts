@@ -839,7 +839,11 @@ function appendServerMetadata(container: HTMLElement, address: string): void {
     if (!node) return;
     const metadata = document.createElement("span");
     metadata.className = "server-node-catalog-metadata";
-    metadata.textContent = [node.owner, node.provider?.name].filter(Boolean).join(" · ");
+    const modeMessage = {
+        "read-write": "serverModeReadWrite", "upstream-first": "serverModeUpstreamFirst", "read-only": "serverModeReadOnly",
+    }[node.mode];
+    metadata.textContent = [node.owner, node.provider?.name, node.region, modeMessage ? chrome.i18n.getMessage(modeMessage) : ""]
+        .filter(Boolean).join(" · ");
     metadata.title = [node.source, node.upstreamUrl].filter(Boolean).join("\n");
     container.append(metadata);
     if (node.provider?.url) {

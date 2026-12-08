@@ -119,8 +119,8 @@ export const test = base.extend<ExtensionFixtures>({
             if (process.env.BSB_E2E_LIVE_API !== "1") {
                 await context.route("https://catalog.bsb.example/servers.json", route => route.fulfill({
                     status: 200, contentType: "application/json", body: JSON.stringify({
-                        schemaVersion: 3, updatedAt: "2026-12-08", servers: officialServers.map(node => ({
-                            url: node.address, role: node.kind, owner: "example", upstreamUrl: "",
+                        schemaVersion: 4, updatedAt: "2026-12-08", servers: officialServers.map(node => ({
+                            url: node.address, role: node.kind, region: "", mode: "read-write", owner: "example", upstreamUrl: "",
                             provider: { name: "", url: "" },
                         })),
                     }),

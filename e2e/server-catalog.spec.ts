@@ -7,8 +7,8 @@ test("远程列表源保存、刷新、缓存回退、首选选择与清空", as
     let urls = ["https://first.catalog-node.example", "https://second.catalog-node.example"];
     await context.route(source, route => route.fulfill({
         status: responseStatus, contentType: "application/json", body: JSON.stringify({
-            schemaVersion: 3, updatedAt: "2026-12-08", servers: urls.map((url, index) => ({
-                url, owner: "example-user", role: index === 0 ? "mirror" : "primary", upstreamUrl: "",
+            schemaVersion: 4, updatedAt: "2026-12-08", servers: urls.map((url, index) => ({
+                url, region: "JP", mode: index === 0 ? "read-only" : "read-write", owner: "example-user", role: index === 0 ? "mirror" : "primary", upstreamUrl: "",
                 provider: { name: "Example provider", url: "https://github.com/example-user" },
             })),
         }),
@@ -20,6 +20,19 @@ test("远程列表源保存、刷新、缓存回退、首选选择与清空", as
     await expect(page.locator("#serverListSourceStatus")).toContainText("2 个节点");
     await expect(page.locator("#primaryServerRow .server-address-input")).toHaveValue(urls[0]);
     await expect(page.locator("#primaryServerMetadata")).toContainText("example-user");
+    await expect(page.locator("#primaryServerMetadata")).toContainText("JP · 只读");
+    const writeTargets: string[] = [];
+    for (const url of urls) {
+        await context.route(`${url}/api/settings`, route => {
+            writeTargets.push(route.request().url());
+            return route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+        });
+    }
+    const writeResult = await page.evaluate(() => new Promise<{ ok: boolean }>(resolve => {
+        chrome.runtime.sendMessage({ message: "sendRequest", type: "POST", endpoint: "/api/settings", data: {} }, resolve);
+    }));
+    expect(writeResult.ok).toBe(true);
+    expect(writeTargets).toEqual([`${urls[1]}/api/settings`]);
     await page.locator("#serverMirrorToggle").click();
     const second = page.locator(".server-node-row").filter({ hasText: urls[1] });
     await expect(second).toHaveAttribute("data-server-kind", "primary");

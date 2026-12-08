@@ -8,8 +8,8 @@ import { defaultServerPreferences } from "../src/config/officialServers";
 jest.mock("../src/config", () => ({ __esModule: true, default: { ready: Promise.resolve(), config: {}, local: {} } }));
 const source = "https://catalog.example/servers.json";
 const other = "https://other.example/servers.json";
-const catalog = (urls = ["https://node.example"]) => JSON.stringify({ schemaVersion: 3, updatedAt: "2026-12-08", servers: urls.map(url => ({
-    owner: "example", url, upstreamUrl: "", role: "mirror", provider: { name: "", url: "" },
+const catalog = (urls = ["https://node.example"]) => JSON.stringify({ schemaVersion: 4, updatedAt: "2026-12-08", servers: urls.map(url => ({
+    owner: "example", url, upstreamUrl: "", role: "mirror", region: "", mode: "", provider: { name: "", url: "" },
 })) });
 const fetchMock = jest.fn();
 const originalFetch = global.fetch;

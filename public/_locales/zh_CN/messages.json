@@ -2919,7 +2919,7 @@
         "message": "远程服务器列表源"
     },
     "serverCatalogSourcesDescription": {
-        "message": "每行填写一个 HTTPS JSON 地址，兼容 server_list schemaVersion 3。多个源按填写顺序合并，同一服务器地址只保留一次。插件每 6 小时更新列表。"
+        "message": "每行填写一个 HTTPS JSON 地址，兼容 server_list schemaVersion 4（兼容 3）。多个源按填写顺序合并，同一服务器地址只保留一次。插件每 6 小时更新列表。"
     },
     "refreshServerCatalogs": {
         "message": "立即刷新"
@@ -2950,5 +2950,14 @@
     },
     "serverCatalogSaveFailed": {
         "message": "列表源保存失败，请重试。"
+    },
+    "serverModeReadWrite": {
+        "message": "可读写"
+    },
+    "serverModeUpstreamFirst": {
+        "message": "上游优先写入"
+    },
+    "serverModeReadOnly": {
+        "message": "只读"
     }
 }
