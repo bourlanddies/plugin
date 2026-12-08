@@ -1,151 +1,89 @@
-<p align="center">
-  <a href="https://github.com/BilibiliSponsorBlock/plugin"><img src="public/icons/LogoSponsorBlocker.svg" width="256" height="256" alt="Logo"></img></a>
-  <br/>
-  <sub>Logo based on <a href="https://github.com/munadikieh">@munadikieh</a></sub>
-</p>
+<!-- markdownlint-disable MD033 MD041 -->
+<div align="center">
+	<h1>小电视空降助手</h1>
+	<p><a href="https://github.com/BilibiliSponsorBlock/plugin"><img src="public/icons/LogoSponsorBlocker.svg" alt="小电视空降助手 Logo"></a></p>
+	<p>
+		<a href="LICENSE"><img src="https://img.shields.io/github/license/BilibiliSponsorBlock/plugin" alt="GPL-3.0"></a>
+		<a href="https://github.com/BilibiliSponsorBlock/plugin/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BilibiliSponsorBlock/plugin/ci.yml" alt="构建状态"></a>
+		<a href="https://github.com/BilibiliSponsorBlock/plugin/releases/latest"><img src="https://img.shields.io/github/v/release/BilibiliSponsorBlock/plugin" alt="最新版本"></a>
+		<a href="https://t.me/ReBiliSponsorBlock"><img src="https://img.shields.io/badge/Telegram-@ReBiliSponsorBlock-2CA5E0?style=flat-square&amp;logo=telegram&amp;logoColor=white" alt="Telegram"></a>
+	</p>
+	<p><a href="#-安装">下载安装</a> · <a href="CONTRIBUTING.md">参与开发</a> · <a href="https://github.com/BilibiliSponsorBlock/plugin/issues">反馈问题</a></p>
+</div>
+<!-- markdownlint-enable MD033 MD041 -->
 
-<h1 align="center">小电视空降助手</h1>
+## 📺 关于项目
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/BilibiliSponsorBlock/plugin" alt="LICENSE" /></a>
-  <a href="https://github.com/BilibiliSponsorBlock/plugin/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/BilibiliSponsorBlock/plugin/ci.yml" alt="CI Status" /></a>
-</p>
+小电视空降助手是一款适配 Bilibili 的浏览器扩展。它根据社区提交的标注，自动跳过赞助广告、开场片尾和互动提示等片段，也支持手动跳过、静音与片段提交。
 
-受够了视频中无处不在的赞助广告了吗？受够了看了一半才发现的软广视频了吗？小电视空降助手是一款帮你精准空降到广告之后的浏览器插件。插件自动获取并跳过广告片段，让你的视频体验毫无中断！
+感谢项目原上游 [Bilibili Sponsor Block](https://github.com/hanydd/BilibiliSponsorBlock) 及其上游 [SponsorBlock](https://github.com/ajayyy/SponsorBlock)。
 
-除了广告之外，插件还支持跳过其他类别的片段，例如开场结尾的动画、一键三连提示，或者直接空降到视频封面的位置。插件中所有的标注片段都来自网友标注，您也可以提交自己的片段来为空降指挥部添砖加瓦。
+本项目由 **[BilibiliSponsorBlock 社区](https://github.com/BilibiliSponsorBlock)** 维护，与原 [Bilibili Sponsor Block](https://github.com/hanydd/BilibiliSponsorBlock) 及其开发者 [`Hanydd`](https://github.com/hanydd) 无任何关联。
 
-本插件移植自插件[SponsorBlock](https://github.com/ajayyy/SponsorBlock)，保留了大部分的 UI 和使用方法，加入了一些小电视特色的功能。
+## 📦 安装
 
-### 维护频道
+| 浏览器 | 安装入口 |
+| --- | --- |
+| Chrome / Chromium | 下载 `ChromeExtension.zip`，解压后加载扩展；内核版本需为 102 或以上 |
+| Microsoft Edge | [Edge 扩展商店](https://microsoftedge.microsoft.com/addons/detail/cijfppphclkccmodoeibogbfdmheojae)，或下载 `EdgeExtension.zip` |
+| Firefox | 下载 `FirefoxExtension.zip`，使用 Firefox 的临时扩展加载功能 |
+| macOS Safari | 下载 `Safari-macOS-universal.zip`，内含扩展应用，支持 Intel 与 Apple Silicon |
 
-[![Channel](https://img.shields.io/badge/Telegram-@ReBiliSponsorBlock-2CA5E0?style=flat-square&logo=telegram&logoColor=white)](https://t.me/ReBiliSponsorBlock)
+<details>
+<summary>展开手动安装步骤</summary>
 
-#  安装
+**Chrome / Edge / Chromium**
 
-- Edge 用户 >> [![Microsoft Edge Add-ons](https://img.shields.io/badge/dynamic/json?url=https://microsoftedge.microsoft.com/addons/getproductdetailsbycrxid/cijfppphclkccmodoeibogbfdmheojae&query=$.version&prefix=v&label=Edge插件商店&color=green)](https://microsoftedge.microsoft.com/addons/detail/cijfppphclkccmodoeibogbfdmheojae)
-- Chrome、Edge 及其他 Chromium 浏览器需要 102 或更新的内核版本。
-- Chrome、其他 Chromium 浏览器和需要侧载安装的用户，可以从 [GitHub Release](https://github.com/BilibiliSponsorBlock/plugin/releases/latest) 页面获取未打包的插件。
+1. 解压对应的 ZIP 文件。
+2. 打开 `chrome://extensions` 或 `edge://extensions`，启用「开发者模式」。
+3. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
 
-    1. 根据您浏览器的类型下载适合的版本，Chrome、Edge、360 和基于 Chromium 的国产浏览器下载 `ChromeExtension.zip` / `EdgeExtension.zip`；火狐浏览器下载 `FirefoxExtension.zip`。并解压缩。
+**Firefox**
 
-    1. 打开浏览器的插件管理页面，启用“开发者模式”，点击`加载已解压的扩展程序`，选择刚刚下载解压的插件文件夹，就可以完成安装。
+解压后打开 `about:debugging#/runtime/this-firefox`，点击「临时载入附加组件」，选择 `manifest.json`。此方式加载的扩展需在浏览器重启后重新载入。
 
-## macOS Safari 安装（开发测试包或源码构建）
+**macOS Safari**
 
-### GitHub Actions 测试应用
+解压并运行 `.app`，在 Safari「设置 → 扩展」中启用插件并授予网站权限。当前测试包使用 ad-hoc 签名，需在 Safari 开发设置中启用「允许未签名的扩展」。`SafariExtension.zip` 仅包含网页扩展资源；自行生成 Xcode 工程的步骤见[开发说明](CONTRIBUTING.md)。
 
-新版本发布时，Release 工作流会从该版本 tag 自动构建并上传 `Safari-macOS-universal.zip`，
-解压后可获得包含扩展的 macOS 应用。原有 `SafariExtension.zip` 仍保留，它仅包含网页扩展资源，不是 macOS 应用。
-下面的签名限制和启用步骤同时适用于 Release 和 Actions 中的测试应用。
+</details>
 
-仓库的 **Actions → Safari macOS** 工作流支持手动选择分支进行构建验证，也会由 tag 发布工作流调用。手动构建只上传 Actions 产物，不创建或更新 Release。
-运行成功后，登录 GitHub，在该次运行的 Artifacts 中下载 `Safari-macOS-universal`，
-解压其中的 `Safari-macOS-universal.zip` 即可得到包含扩展的 `.app`，同时支持 Intel 和 Apple Silicon。
+## ✨ 功能与使用
 
-这是采用 ad-hoc 签名、未经 Apple 公证的开发测试包，不是 App Store 安装包。
-macOS 可能阻止打开；仅在确认来源可信后按系统提示允许打开。
-测试时还需要在 Safari 开发设置中启用“允许未签名的扩展”，然后在“设置 → 扩展”中启用扩展并授予网站权限。
-Safari 重启后可能需要重新允许未签名扩展。请只启用一个同名扩展副本。
-CI 构建成功仅代表编译、签名完整性和双架构检查通过，不代表 Safari 功能测试通过。
+- **社区片段**：跳过广告、片头片尾、一键三连提示等内容，按类别选择处理方式。
+- **参与标注**：在播放器中标记片段，提交标注或为已有片段投票。
+- **播放偏好**：配置自动跳过、手动跳过、静音及按 UP 主跳过片头等行为。
+- **搬运视频适配**：绑定原视频，从 SponsorBlock 获取对应片段信息。
+- **多服务器**：从[公共服务器列表](https://github.com/BilibiliSponsorBlock/server_list)获取节点，支持自定义远程列表源、首选节点和备用切换。
 
-本机构建同样的测试包（需要完整 Xcode、Node.js 22 和已安装的 npm 依赖及 `config.json`）：
+安装后打开 Bilibili 视频即可使用。点击播放器中的空降助手按钮参与标注，点击扩展图标查看当前视频的片段，在设置页调整跳过类别、外观和服务器列表源。
 
-```bash
-npm run build:safari:app
-```
+可以先用[示例视频](https://www.bilibili.com/video/BV1bY4y1v7Mb/)体验。
 
-输出位于 `safari/artifacts/Safari-macOS-universal.zip`。
-正式面向普通用户分发仍需 Developer ID 签名及公证，或通过 App Store 发布。
+## 🛠️ 开发与文档
 
-### 自行生成 Xcode 工程
+| 入口 | 内容 |
+| --- | --- |
+| [贡献指南](CONTRIBUTING.md) | 环境准备、本地构建与开发 |
+| [远程服务器列表](docs/server-catalog.md) | JSON 格式、列表源配置、节点路由和缓存 |
+| [页面集成测试](docs/playwright-e2e.md) | Playwright 用例与运行方式 |
+| [规则引擎设计](docs/skip-rules-implementation.md) | 跳过规则的实现与扩展 |
+| [发布说明](docs/publishing.md) | Release 构建、浏览器商店发布与版本检查服务 |
+| [服务端与 API](https://github.com/BilibiliSponsorBlock/server/tree/master/doc) | BSB 服务端接口文档 |
 
-Safari 版本通过 Safari Web Extension 打包。项目已提供一键脚本：
+问题反馈请提交 [Issue](https://github.com/BilibiliSponsorBlock/plugin/issues)。欢迎通过 Pull Request 参与代码、文档与适配工作，也欢迎贡献片段标注。
 
-```bash
-# 先准备配置文件和依赖
-cp config.json.example config.json
-npm ci
+## 🤝 贡献者
 
-# 构建 Safari 扩展并生成 macOS Xcode 工程
-npm run build:safari:macos
-```
+[![贡献者](https://contrib.rocks/image?repo=BilibiliSponsorBlock/plugin)](https://github.com/BilibiliSponsorBlock/plugin/graphs/contributors)
 
-默认会在项目根目录生成 `safari/` Xcode 工程。然后：
+## 💙 致谢
 
-1. 使用 Xcode 打开 `safari/` 工程并编译运行。
-1. 打开 Safari -> 设置 -> 扩展，启用对应扩展。
+- [ajayyy](https://github.com/ajayyy) 与 [SponsorBlock](https://github.com/ajayyy/SponsorBlock) 社区：提供原始扩展、交互设计与开放的社区标注基础。
+- [Hanydd](https://github.com/hanydd) 与原 [BilibiliSponsorBlock](https://github.com/hanydd/BilibiliSponsorBlock) 社区：完成 Bilibili 适配与开发维护。
+- [munadikieh](https://github.com/munadikieh)：项目 Logo 所基于的原始设计。
+- 所有服务器提供者与社区参与者：支持节点运行、片段标注、问题反馈和持续维护。
 
-可选环境变量（用于自定义工程信息）：
+## 📄 开源协议
 
-```bash
-BSB_SAFARI_APP_NAME="小电视空降助手" \
-BSB_SAFARI_BUNDLE_ID="org.bilibilisponsorblock.safari" \
-BSB_SAFARI_PROJECT_DIR="safari" \
-npm run build:safari:macos
-```
-
-生成脚本会统一所有构建配置中的 Bundle ID：主应用使用 `BSB_SAFARI_BUNDLE_ID`，嵌入扩展使用 `${BSB_SAFARI_BUNDLE_ID}.Extension`，避免转换器生成不匹配的标识。Xcode 的嵌入验证、签名校验和双架构检查仍会执行。
-
-# 功能
-
-## 使用说明
-
-如果你使用过原插件，你会发现在核心功能和交互上，本插件基本没有做出大的改动。可以先参照原插件的使用方法尝试使用。
-
-可以先在这个[示例视频](https://www.bilibili.com/video/BV1bY4y1v7Mb/)上试一试精准空降的快乐！
-
-视频使用说明正在计划制作中。
-
-## 相比[原插件](https://github.com/ajayyy/SponsorBlock)变化
-
-- 放弃了多语言支持，只支持简体和繁体中文。
-
-- 放弃了移动端H5网页支持。
-
-- 放弃了第三方镜像站支持。如果有使用人数多的镜像站，欢迎讨论添加支持。
-
-- 加入了绑定搬运视频的功能。绑定的视频可以自动从 SponsorBlock 数据库中获取片段信息。
-
-- 更新 UI。
-
-# API
-
-服务端文档：[BilibiliSponsorBlock/server](https://github.com/BilibiliSponsorBlock/server/tree/master/doc)
-
-测试视频 [BV14741127BN](https://www.bilibili.com/video/BV14741127BN)
-
-本项目对 API 改动不大，也可以先参考[原项目文档](https://wiki.sponsor.ajay.app/w/API_Docs)。
-
-# 搭建项目
-
-详见 [CONTRIBUTING.md](CONTRIBUTING.md)
-
-## 维护者发布
-
-当前通过 GitHub Actions 构建并上传 GitHub Release 安装包，Chrome、Firefox 和 Edge 商店的自动发布流程已禁用。稳定版安装包上传完成后，工作流会向指定后端的 `POST /api/update` 发布版本信息。
-
-首次使用前，在本仓库的 **Settings → Secrets and variables → Actions** 中配置以下仓库级值：
-
-| 类型 | 名称 | 配置说明 |
-| --- | --- | --- |
-| Variable | `UPDATE_SERVER_URL` | 后端的 HTTPS 根地址，例如 `https://updates.example.com`；不要加 `/api/update`，工作流会自动追加 |
-| Secret | `UPDATE_PUBLISH_KEY` | 至少 32 字符、不含空白的专用随机密钥，必须与后端进程的同名环境变量完全一致 |
-
-先部署支持版本接口的后端并配置密钥，再发布稳定版。后端环境变量需单独设置，仅添加 GitHub Secret 不会自动配置服务器；使用 Docker Compose 时，修改环境变量后需重新创建后端容器。不要把密钥写进插件配置、源码或安装包。稳定版发布缺少上述配置时，Actions 的版本发布步骤会失败。
-
-插件用户可在设置页的“其他 → 插件更新”中选择检查频率：每天、每周或每月（30 天），默认每天检查，目前仅支持稳定版渠道。发现新版后，设置页和 popup 提供发布页面入口，视频页右下角也会显示更新提示，下载后需手动安装。用户查询版本不需要发布密钥。
-
-视频更新提示按本地自然日计数，同一版本在整个浏览器中每天最多展示一次，多个标签页和页面刷新不会重复提醒。“关闭”只关闭本次提示；选择“此版本不再显示”会持续屏蔽该版本，后续新版本仍可提醒。检查频率控制向服务器查询的间隔，提示使用已检查到的版本信息，不会因为每天展示而额外查询服务器。
-
-完整的发版步骤、版本号校验及商店恢复说明见 [发布浏览器扩展](docs/publishing.md)。
-
-# 致谢
-
-感谢 [ajayyy](https://github.com/ajayyy) 创造的 [SponsorBlock](https://github.com/ajayyy/SponsorBlock)！
-
-感谢原项目作者前期的开源开发。本仓库为社区独立维护的分支，与原作者及其已停更项目、域名、频道及任何捐赠渠道均无关联。
-
-# 开源协议
-
-本项目遵循 GNU GPL v3 开源协议。
+本项目采用 [GNU GPL v3](LICENSE)。
